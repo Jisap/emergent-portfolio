@@ -5,12 +5,39 @@ import { portfolioAPI } from '../services/api';
 import { personalInfo as mockPersonalInfo } from '../data/mock';
 
 const Hero = () => {
+  const [personalInfo, setPersonalInfo] = useState(mockPersonalInfo);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const data = await portfolioAPI.getProfile();
+        setPersonalInfo(data);
+      } catch (error) {
+        console.error('Error fetching profile:', error);
+        // Keep using mock data if API fails
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, []);
+
   const scrollToSection = (id) => {
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  if (loading) {
+    return (
+      <section id="hero" className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 pt-20 flex items-center justify-center">
+        <div className="text-white text-xl">Cargando...</div>
+      </section>
+    );
+  }
 
   return (
     <section id="hero" className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 pt-20">
