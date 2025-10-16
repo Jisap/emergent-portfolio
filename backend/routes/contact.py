@@ -3,6 +3,12 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from models.portfolio import ContactMessage
 from datetime import datetime
 import os
+from dotenv import load_dotenv
+from pathlib import Path
+
+# Load environment variables
+ROOT_DIR = Path(__file__).parent.parent
+load_dotenv(ROOT_DIR / '.env')
 
 router = APIRouter()
 
