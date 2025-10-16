@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, MapPin, Mail, Phone, Linkedin } from 'lucide-react';
 import { Button } from './ui/button';
-import { personalInfo } from '../data/mock';
+import { portfolioAPI } from '../services/api';
+import { personalInfo as mockPersonalInfo } from '../data/mock';
 
 const Hero = () => {
   const scrollToSection = (id) => {
