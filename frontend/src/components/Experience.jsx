@@ -1,10 +1,37 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Briefcase, Calendar, MapPin, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
-import { experience } from '../data/mock';
+import { portfolioAPI } from '../services/api';
+import { experience as mockExperience } from '../data/mock';
 
 const Experience = () => {
+  const [experience, setExperience] = useState(mockExperience);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchExperience = async () => {
+      try {
+        const data = await portfolioAPI.getExperience();
+        setExperience(data);
+      } catch (error) {
+        console.error('Error fetching experience:', error);
+        // Keep using mock data if API fails
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchExperience();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="experience" className="py-20 bg-slate-800 flex items-center justify-center">
+        <div className="text-white text-xl">Cargando experiencia...</div>
+      </section>
+    );
+  }
   return (
     <section id="experience" className="py-20 bg-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
