@@ -217,9 +217,9 @@ const Contact = () => {
                   />
                 </div>
 
-                <Button type="submit" className="w-full bg-orange-500 hover:bg-orange-600 text-white">
+                <Button type="submit" className="w-full bg-orange-500 hover:bg-orange-600 text-white" disabled={isSubmitting}>
                   <Send className="w-4 h-4 mr-2" />
-                  Enviar Mensaje
+                  {isSubmitting ? 'Enviando...' : 'Enviar Mensaje'}
                 </Button>
               </form>
             </CardContent>
