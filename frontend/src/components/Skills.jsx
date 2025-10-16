@@ -1,11 +1,38 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 import { Lightbulb, Wrench, Languages } from 'lucide-react';
-import { skills } from '../data/mock';
+import { portfolioAPI } from '../services/api';
+import { skills as mockSkills } from '../data/mock';
 
 const Skills = () => {
+  const [skills, setSkills] = useState(mockSkills);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSkills = async () => {
+      try {
+        const data = await portfolioAPI.getSkills();
+        setSkills(data);
+      } catch (error) {
+        console.error('Error fetching skills:', error);
+        // Keep using mock data if API fails
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSkills();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="skills" className="py-20 bg-slate-900 flex items-center justify-center">
+        <div className="text-white text-xl">Cargando habilidades...</div>
+      </section>
+    );
+  }
   return (
     <section id="skills" className="py-20 bg-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
