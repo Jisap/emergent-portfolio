@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Trophy, Target, Star, Users } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
-import { achievements } from '../data/mock';
+import { portfolioAPI } from '../services/api';
+import { achievements as mockAchievements } from '../data/mock';
 
 const iconMap = {
   trophy: Trophy,
@@ -11,6 +12,32 @@ const iconMap = {
 };
 
 const Achievements = () => {
+  const [achievements, setAchievements] = useState(mockAchievements);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAchievements = async () => {
+      try {
+        const data = await portfolioAPI.getAchievements();
+        setAchievements(data);
+      } catch (error) {
+        console.error('Error fetching achievements:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAchievements();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="achievements" className="py-20 bg-slate-800 flex items-center justify-center">
+        <div className="text-white text-xl">Cargando logros...</div>
+      </section>
+    );
+  }
+
   return (
     <section id="achievements" className="py-20 bg-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -1,9 +1,36 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Star, Quote } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
-import { testimonials } from '../data/mock';
+import { portfolioAPI } from '../services/api';
+import { testimonials as mockTestimonials } from '../data/mock';
 
 const Testimonials = () => {
+  const [testimonials, setTestimonials] = useState(mockTestimonials);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTestimonials = async () => {
+      try {
+        const data = await portfolioAPI.getTestimonials();
+        setTestimonials(data);
+      } catch (error) {
+        console.error('Error fetching testimonials:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTestimonials();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="testimonials" className="py-20 bg-slate-900 flex items-center justify-center">
+        <div className="text-white text-xl">Cargando testimonios...</div>
+      </section>
+    );
+  }
+
   return (
     <section id="testimonials" className="py-20 bg-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

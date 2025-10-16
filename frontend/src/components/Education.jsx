@@ -1,10 +1,39 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { GraduationCap, Award } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
-import { education, certifications } from '../data/mock';
+import { portfolioAPI } from '../services/api';
+import { education as mockEducation, certifications as mockCertifications } from '../data/mock';
 
 const Education = () => {
+  const [education, setEducation] = useState(mockEducation);
+  const [certifications, setCertifications] = useState(mockCertifications);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchEducation = async () => {
+      try {
+        const data = await portfolioAPI.getEducation();
+        setEducation(data.education);
+        setCertifications(data.certifications);
+      } catch (error) {
+        console.error('Error fetching education:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEducation();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="education" className="py-20 bg-slate-900 flex items-center justify-center">
+        <div className="text-white text-xl">Cargando formación...</div>
+      </section>
+    );
+  }
+
   return (
     <section id="education" className="py-20 bg-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

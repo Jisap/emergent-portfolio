@@ -1,9 +1,36 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from './ui/card';
 import { TrendingUp } from 'lucide-react';
-import { caseStudies } from '../data/mock';
+import { portfolioAPI } from '../services/api';
+import { caseStudies as mockCaseStudies } from '../data/mock';
 
 const CaseStudies = () => {
+  const [caseStudies, setCaseStudies] = useState(mockCaseStudies);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCaseStudies = async () => {
+      try {
+        const data = await portfolioAPI.getCaseStudies();
+        setCaseStudies(data);
+      } catch (error) {
+        console.error('Error fetching case studies:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCaseStudies();
+  }, []);
+
+  if (loading) {
+    return (
+      <section id="case-studies" className="py-20 bg-slate-800 flex items-center justify-center">
+        <div className="text-white text-xl">Cargando casos de éxito...</div>
+      </section>
+    );
+  }
+
   return (
     <section id="case-studies" className="py-20 bg-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
