@@ -1,20 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Mail, Phone, MapPin, Linkedin, Send } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
-import { personalInfo } from '../data/mock';
+import { portfolioAPI, contactAPI } from '../services/api';
+import { personalInfo as mockPersonalInfo } from '../data/mock';
 
 const Contact = () => {
   const { toast } = useToast();
+  const [personalInfo, setPersonalInfo] = useState(mockPersonalInfo);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
     message: ''
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const data = await portfolioAPI.getProfile();
+        setPersonalInfo(data);
+      } catch (error) {
+        console.error('Error fetching profile:', error);
+      }
+    };
+
+    fetchProfile();
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -23,14 +39,27 @@ const Contact = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Mock submit - will be replaced with backend
-    toast({
-      title: "¡Mensaje Enviado!",
-      description: "Gracias por contactarme. Te responderé pronto.",
-    });
-    setFormData({ name: '', email: '', subject: '', message: '' });
+    setIsSubmitting(true);
+
+    try {
+      const response = await contactAPI.sendMessage(formData);
+      toast({
+        title: "¡Mensaje Enviado!",
+        description: response.message || "Gracias por contactarme. Te responderé pronto.",
+      });
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: "Error",
+        description: "Hubo un problema al enviar el mensaje. Por favor, intenta de nuevo.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
